@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "ParseOps VRC 视频采集投递",
-  "version": "1.0.0",
-  "description": "将当前抖音 / B 站 / A 站页面视频元数据投递至共享视频池并生成短码（不读取站点 Cookie）。",
+  "name": "ParseOps VRC 视频采集投稿",
+  "version": "1.1.0",
+  "description": "在抖音 / B 站 / A 站页面提供悬浮球与弹窗，按作者筛选勾选视频投稿至自己的私人池短码（不读取站点 Cookie）。",
   "permissions": ["activeTab", "scripting", "storage"],
   "host_permissions": [
     "https://*.douyin.com/*",
@@ -10,8 +10,19 @@
     "https://*.acfun.cn/*",
     "https://api.kipfel.link/*"
   ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.douyin.com/*",
+        "https://*.bilibili.com/*",
+        "https://*.acfun.cn/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "VRC 视频采集投递"
+    "default_title": "VRC 视频采集投稿"
   }
 }
