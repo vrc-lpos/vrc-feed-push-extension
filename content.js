@@ -248,7 +248,7 @@
         background: #0c0c0e;
       }
       .copy-box.show { display: block; }
-      .copy-url { font-size: 11px; color: #a1a1aa; word-break: break-all; margin-bottom: 7px; font-family: ui-monospace, Menlo, monospace; }
+      .copy-url { font-size: 11px; color: #a1a1aa; word-break: break-all; white-space: pre-wrap; margin-bottom: 7px; font-family: ui-monospace, Menlo, monospace; line-height: 1.5; }
       .copy-row { display: flex; gap: 6px; }
       .copy-row .btn { flex: 1; }
       .empty { padding: 22px 12px; text-align: center; font-size: 12px; color: #71717a; }
@@ -315,7 +315,8 @@
             <div id="copyPreview" class="copy-url"></div>
             <div class="copy-row">
               <button id="copyCode" class="btn">复制短码</button>
-              <button id="copyList" class="btn">复制列表链接</button>
+              <button id="copyList" class="btn">复制世界列表链接</button>
+              <button id="copyHls" class="btn">复制通用播放链接</button>
             </div>
           </div>
         </div>
@@ -384,6 +385,7 @@
 
   const keyOf = (it) => `${it.platform}:${it.itemId}`
   const listUrl = (code) => `${apiBase}/feed/list?code=${encodeURIComponent(code)}`
+  const hlsUrl = (code) => `${apiBase}/hls/${encodeURIComponent(code)}.m3u8`
 
   const copyText = async (txt, btn) => {
     if (!txt) return
@@ -432,7 +434,7 @@
   const showCopy = (code) => {
     if (!code) { $('copyBox').classList.remove('show'); return }
     lastCode = code
-    $('copyPreview').textContent = listUrl(code)
+    $('copyPreview').textContent = `世界列表: ${listUrl(code)}\n通用播放: ${hlsUrl(code)}`
     $('copyBox').classList.add('show')
   }
 
@@ -828,6 +830,7 @@
   $('selNone').addEventListener('click', () => { getFiltered().forEach((it) => selected.delete(keyOf(it))); renderList() })
   $('copyCode').addEventListener('click', (e) => copyText(lastCode, e.currentTarget))
   $('copyList').addEventListener('click', (e) => copyText(listUrl(lastCode), e.currentTarget))
+  $('copyHls').addEventListener('click', (e) => copyText(hlsUrl(lastCode), e.currentTarget))
   $('btnRefreshSaved').addEventListener('click', () => void loadSavedItems())
 
   $('btnJumpLast').addEventListener('click', () => {
