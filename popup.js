@@ -53,18 +53,23 @@ function buildListUrl(code) {
   return `${getApiBase()}/feed/list?code=${encodeURIComponent(code)}`
 }
 
+function buildHlsUrl(code) {
+  return `${getApiBase()}/hls/${encodeURIComponent(code)}.m3u8`
+}
+
 function showCopyBox(code) {
   if (!code) {
     $('copyBox').classList.remove('show')
     return
   }
   lastResultCode = code
-  $('copyPreview').textContent = buildListUrl(code)
+  $('copyPreview').textContent = `世界列表: ${buildListUrl(code)}\n通用播放: ${buildHlsUrl(code)}`
   $('copyBox').classList.add('show')
 }
 
 $('btnCopyCode').addEventListener('click', (e) => copyText(lastResultCode, e.currentTarget))
 $('btnCopyList').addEventListener('click', (e) => copyText(buildListUrl(lastResultCode), e.currentTarget))
+$('btnCopyHls').addEventListener('click', (e) => copyText(buildHlsUrl(lastResultCode), e.currentTarget))
 
 async function getDeviceFP() {
   const saved = await chrome.storage.local.get(['deviceFP'])
@@ -409,8 +414,13 @@ async function renderMine() {
 
     const copyBtn = document.createElement('button')
     copyBtn.className = 'btn ghost'
-    copyBtn.textContent = '复制列表链接'
+    copyBtn.textContent = '复制世界列表'
     copyBtn.addEventListener('click', () => copyText(buildListUrl(c.code), copyBtn))
+
+    const copyHlsBtn = document.createElement('button')
+    copyHlsBtn.className = 'btn ghost'
+    copyHlsBtn.textContent = '复制通用播放'
+    copyHlsBtn.addEventListener('click', () => copyText(buildHlsUrl(c.code), copyHlsBtn))
 
     const delBtn = document.createElement('button')
     delBtn.className = 'btn danger'
@@ -441,6 +451,7 @@ async function renderMine() {
 
     actions.appendChild(useBtn)
     actions.appendChild(copyBtn)
+    actions.appendChild(copyHlsBtn)
     actions.appendChild(delBtn)
     card.appendChild(top)
     card.appendChild(sub)
