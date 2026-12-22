@@ -16,7 +16,13 @@
       --ok: #34d399;
       --warn: #fbbf24;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; color-scheme: dark; scrollbar-width: thin; scrollbar-color: #27272a #09090b; }
+    *::-webkit-scrollbar { width: 6px; height: 5px; }
+    *::-webkit-scrollbar-track { background: #09090b; }
+    *::-webkit-scrollbar-thumb { background: #27272a; border-radius: 999px; }
+    *::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+    *::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+    *::-webkit-scrollbar-corner { background: #09090b; }
     body {
       width: 480px;
       margin: 0;
