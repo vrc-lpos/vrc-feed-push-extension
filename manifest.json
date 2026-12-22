@@ -10,6 +10,9 @@
     "https://*.acfun.cn/*",
     "https://api.kipfel.link/*"
   ],
+  "background": {
+    "service_worker": "background.js"
+  },
   "content_scripts": [
     {
       "matches": [
