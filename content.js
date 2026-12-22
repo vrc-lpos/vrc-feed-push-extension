@@ -395,6 +395,40 @@
     }
   }
 
+  // Proxy requests through MV3 background service worker to avoid webpage CORS blocking.
+  const bgFetch = (url, options = {}) =>
+    new Promise((resolve, reject) => {
+      chrome.runtime.sendMessage(
+        {
+          type: 'FEED_FETCH',
+          url,
+          method: options.method || 'GET',
+          headers: options.headers || {},
+          body: options.body,
+        },
+        (res) => {
+          if (chrome.runtime.lastError) {
+            reject(new Error(chrome.runtime.lastError.message))
+            return
+          }
+          if (!res) {
+            reject(new Error('插件后台无响应，请在扩展页刷新插件后重试'))
+            return
+          }
+          if (res.error && !res.status) {
+            reject(new Error(res.error))
+            return
+          }
+          resolve({
+            ok: Boolean(res.ok),
+            status: res.status || 0,
+            text: async () => res.text || '',
+            json: async () => JSON.parse(res.text || '{}'),
+          })
+        },
+      )
+    })
+
   const showCopy = (code) => {
     if (!code) { $('copyBox').classList.remove('show'); return }
     lastCode = code
@@ -416,7 +450,7 @@
     if (!activeCode) { setBanner('当前没有活跃私人池', 'warn'); return }
     const deviceFp = await getDeviceFP()
     try {
-      const resp = await fetch(`${apiBase}/feed/code/${encodeURIComponent(activeCode)}/items/${encodeURIComponent(platform)}/${encodeURIComponent(itemId)}?deviceFp=${encodeURIComponent(deviceFp)}`, {
+      const resp = await bgFetch(`${apiBase}/feed/code/${encodeURIComponent(activeCode)}/items/${encodeURIComponent(platform)}/${encodeURIComponent(itemId)}?deviceFp=${encodeURIComponent(deviceFp)}`, {
         method: 'DELETE',
       })
       const data = await resp.json().catch(() => ({}))
@@ -438,7 +472,7 @@
       return
     }
     try {
-      const resp = await fetch(`${apiBase}/feed/list?code=${encodeURIComponent(activeCode)}`)
+      const resp = await bgFetch(`${apiBase}/feed/list?code=${encodeURIComponent(activeCode)}`)
       if (!resp.ok) { savedItems = []; renderSavedList(); return }
       const text = await resp.text()
       const parts = text.split('\x1e')
@@ -528,7 +562,7 @@
     const kept = []
     for (const c of myCodes) {
       try {
-        const resp = await fetch(`${apiBase}/feed/code/${encodeURIComponent(c.code)}?deviceFp=${encodeURIComponent(deviceFp)}`)
+        const resp = await bgFetch(`${apiBase}/feed/code/${encodeURIComponent(c.code)}?deviceFp=${encodeURIComponent(deviceFp)}`)
         if (resp.status === 404) continue
         if (resp.ok) {
           const data = await resp.json()
@@ -824,7 +858,7 @@
     const deviceFp = await getDeviceFP()
     setBanner('正在投稿…')
     try {
-      const resp = await fetch(`${apiBase}/feed/submit`, {
+      const resp = await bgFetch(`${apiBase}/feed/submit`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code: code || undefined, deviceFp, label, mode, items: chosen }),
